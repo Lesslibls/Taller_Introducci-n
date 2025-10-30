@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  # Servicio 1: Base de Datos
+  db:
+    image: mysql:8.0
+    container_name: mysql_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: 'password'
+      MYSQL_DATABASE: 'tienda_db'
+      MYSQL_USER: 'user'
+      MYSQL_PASSWORD: 'password'
+    ports:
+      - '3306:3306'
+    volumes:
+      - db_data:/var/lib/mysql
+
+  # Servicio 2: Administrador de BD
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: pma
+    restart: unless-stopped
+    depends_on:
+      - db
+    ports:
+      - '8081:80'
+    environment:
+      PMA_HOST: db
+      MYSQL_ROOT_PASSWORD: 'password'
+      
+  # Servicio 3: Nuestra aplicación PHP
+  app:
+    # 'build: .' le dice que busque el Dockerfile en esta misma carpeta
+    build: . 
+    container_name: php_app
+    ports:
+      - '8000:80' 
+    volumes:
+      # Sincroniza la carpeta actual con la carpeta del servidor web dentro del contenedor
+      - ./:/var/www/html
+    depends_on:
+      - db # Le dice que espere a que la base de datos 'db' se inicie primero
+
+volumes:
+  db_data:
